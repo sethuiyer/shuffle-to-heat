@@ -1,1 +1,59 @@
-# shuffle-to-heat
+# How a Shuffle Turns into Heat
+
+**[Read the paper (PDF)](arithmetic-peaks.pdf) · [Download the interactive guide](shuffle-to-heat.html) · [Reproduce the figures](reproduce.py)**
+
+Shuffle a deck numbered 1 through *m*. Add up the running totals, stopping just before the last card. Which integers are unusually likely to divide the result?
+
+The answer changes with the size of the divisor. After correcting for overlap between divisors, even the **sign** of the total weight in an interval can change as the interval widens. At the right scale, the graph of that total against the window width evolves according to the heat equation on a circle.
+
+This repository accompanies *Arithmetic Peaks and Heat-Flow Transitions in Dirichlet Logarithmic Derivatives of Permutation Statistics* by **[Sethu Iyer](https://orcid.org/0009-0008-5446-2856), ShunyaBar Labs**.
+
+## Start with the interactive guide
+
+Download [`shuffle-to-heat.html`](index.html) and open it in a browser. On GitHub, choose **Download raw file**. The guide works offline, including the equations, diagrams and all nine experiments. Only the external reading links need internet access.
+
+Three experiments worth trying:
+
+- **Chapter 1 — Four cards.** Swap the first and last cards. Can you predict how much the score changes?
+- **Chapter 6 — Heat and sign.** Increase the heat time and watch the fine structure disappear. Why does the curve still cross zero at exactly half a turn?
+- **Chapter 8 — The finite experiment.** Choose 16 cards and set the width to 0.75. The raw sum is positive, but the sum after subtracting the prime-power contribution is negative. The gap shows why a limiting prediction need not hold for a small deck.
+
+## The main result
+
+For a uniform random permutation $\pi$ of $1,\ldots,m$, the sum of the running totals is
+
+$$
+T=\sum_{i=1}^{m}(m-i)\pi(i),\qquad N=\mathbb E T=\frac{m(m^2-1)}4.
+$$
+
+Measure divisibility against the uniform-residue benchmark by setting $a(n)=n\Pr(n\mid T)$. Define the weights $W$ recursively by
+
+$$
+\sum_{d\mid n} W(d)\,a(n/d)=a(n)\log n.
+$$
+
+If every ratio $a(n)$ were one, this rule would give the von Mangoldt function, which assigns $\log p$ to each positive power of a prime $p$ and zero elsewhere. For a finite shuffle, the same rule can produce negative weights.
+
+Take a window $I=((1-\eta)N/j,(1+\eta)N/j]$ around the reciprocal centre $N/j$. The manuscript shows that when $j/\sqrt m\to\lambda>0$ and $j\eta\to s\ge0$,
+
+$$
+\frac{j^2}{N\log(N/j)}\sum_{n\in I}W(n)
+\longrightarrow
+\frac{2}{\pi}\sum_{k\ge1}\frac{\varphi(k)}{k^2}
+ e^{-2\pi^2\lambda^2 k^2/9}\sin(2\pi k s).
+$$
+
+Euler’s totient function $\varphi$ sets the amplitude of each wave. The variance of the shuffle sets the heat time $t=\lambda^2/18$. The clock measures a change in observation scale, not the number of times the deck has been shuffled.
+
+The paper also studies inversion counts, resolves the two window edges near rational jumps, and relates the initial loss of heat energy to the squared jump sizes.
+
+## Reproduce the computations
+
+Run from the directory containing `reproduce.py` with Python 3.10 or newer. No third-party Python packages are required.
+
+```sh
+python3 reproduce.py
+```
+
+The script computes exact permutation histograms for 8, 12 and 16 cards and checks the eight-card histogram against all 40,320 permutations. It uses floating-point arithmetic for logarithms, extracted weights and plotted curves. It rewrites `sample.tex`, `errors.tex`, `heat.tex`, `boundary.tex` and `finite.tex` beside the script.
+

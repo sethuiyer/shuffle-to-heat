@@ -1,0 +1,585 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=28mm,headheight=15pt,headsep=7mm]{geometry}
+\usepackage{amsmath,amsthm,mathtools,newtxtext,newtxmath,microtype,booktabs,fancyhdr,tikz}
+\usepackage[font=small,labelfont=bf]{caption}
+\makeatletter\let\tableinput\@@input\makeatother
+\usepackage{hyperref}
+\definecolor{teal}{HTML}{00766C}
+\definecolor{blue}{HTML}{315AAD}\definecolor{rust}{HTML}{B04421}
+\definecolor{muted}{HTML}{506478}\definecolor{rulegray}{HTML}{C7D3DC}
+\newcommand{\papertitle}{Arithmetic Peaks and Heat-Flow Transitions in Dirichlet Logarithmic Derivatives of Permutation Statistics}
+\hypersetup{hidelinks,pdftitle={\papertitle},pdfauthor={Sethu Iyer},pdfsubject={Combinatorial probability and analytic number theory},pdfkeywords={random permutations, divisibility, Dirichlet convolution, Davenport series, heat equation},pdfdisplaydoctitle=true}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Arithmetic peaks and heat-flow transitions}
+\fancyhead[R]{\small S. Iyer}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}\newtheorem{corollary}[theorem]{Corollary}\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}\newcommand{\PP}{\mathbb P}\newcommand{\Z}{\mathbb Z}\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf{1}}\newcommand{\dd}{\,\mathrm d}
+\newcommand{\T}{\mathbb T}\newcommand{\eps}{\varepsilon}\newcommand{\var}{\operatorname{Var}}
+\newcommand{\dist}{\operatorname{dist}}\newcommand{\TV}{\operatorname{TV}}\newcommand{\per}{\operatorname{per}}
+\newcommand{\Scal}{\mathcal S}\newcommand{\Ccal}{\mathcal C}
+\newcommand{\fracpart}[1]{\{#1\}}\newcommand{\sincite}[2]{\href{https://arxiv.org/abs/#1}{arXiv:#1#2}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\plotcredit}{Plotted with AI-assisted Python and Ti\emph{k}Z code; see Section~\ref{sec:checks}.}
+\tikzset{tealplot/.style={teal,line width=1.05pt},blueplot/.style={blue,line width=1.05pt,dashed},rustplot/.style={rust,line width=1.1pt,dash pattern=on 5pt off 1.8pt on 1.2pt off 1.8pt},lab/.style={font=\sffamily\footnotesize,text=muted}}
+\newcommand{\legendline}[2]{\tikz[baseline=-.5ex]\draw[#1](0,0)--(.7,0);\enspace #2}
+\setlength{\parindent}{1.12em}\setlength{\parskip}{2.5pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{5pt}
+\raggedbottom\allowdisplaybreaks[1]
+\widowpenalty=10000\clubpenalty=10000
+\begin{document}\thispagestyle{plain}
+\begin{center}
+{\Large\bfseries \papertitle\par}
+\medskip
+{\large Sethu Iyer}\\[2pt]
+ShunyaBar Labs\\
+{\small ORCID: \href{https://orcid.org/0009-0008-5446-2856}{0009-0008-5446-2856}}
+\end{center}
+\begin{abstract}
+For a uniform permutation $\pi$ of $[m]$, let $T=\sum_i(m-i)\pi(i)$, $N=\E T$ and $a(n)=n\PP(n\mid T)$. We study the arithmetic function $W$ defined by $W*a=a\log$ under Dirichlet convolution. It approximates the von Mangoldt function below the fluctuation scale of $T$, but its sums over windows centred at $N/j$ can have either sign. When $j\sim\lambda\sqrt m$, the normalised sums converge to the heat evolution of a Davenport series on the circle at time $\lambda^2/18$. We prove a transfer theorem for integer-valued laws satisfying a Gaussian limit and a uniform Fourier bound, and apply it to both the rank statistic and inversion counts. For the rank statistic, a uniform estimate for the two window endpoints resolves the transition near rational jumps. We determine the sign of the limiting profile on every open half-period and express its initial energy loss in terms of the squared jumps.
+\end{abstract}
+\noindent\small\textbf{2020 Mathematics Subject Classification.} Primary 60C05; secondary 60F05, 11N37, 05A05.\\
+\textbf{Keywords.} Random permutations, divisibility, Dirichlet convolution, Davenport series, heat equation.\par\normalsize
+\section{Introduction and main results}\label{sec:main}
+If $T$ is uniform modulo $\operatorname{lcm}(1,\ldots,X)$, the quantities $n\PP(n\mid T)$ equal one for every $n\le X$. Their negative Dirichlet logarithmic derivative therefore recovers the von Mangoldt function on this range. We ask how this agreement breaks down when $T$ is a statistic of a random permutation. The transition depends on the fluctuation of a divisor near $N/j$ relative to the spacing between consecutive such centres.
+
+Let $m\ge2$, $[m]=\{1,\dots,m\}$ and $\pi$ be uniform on $S_m$. Throughout, $N$ need not be integral. Write
+\begin{equation}\label{eq:setup}
+ T=\sum_{i=1}^m(m-i)\pi(i),\qquad N=\E T=\frac{m(m^2-1)}4,\qquad \sigma^2=\var T=\frac{N^2}{9(m-1)}.
+\end{equation}
+Define $W=W_m$ by Dirichlet convolution, $(f*g)(n)=\sum_{d\mid n}f(d)g(n/d)$:
+\begin{equation}\label{eq:definition}
+ a(n)=n\PP(n\mid T),\qquad W*a=La,\qquad (Lf)(n)=f(n)\log n.
+\end{equation}
+Since $a(1)=1$, this determines $W$ uniquely. For an integer $1\le j<N$ and $0<\eta\le1/2$ put
+\begin{equation}\label{eq:window}
+ x=N/j,\qquad I=(x(1-\eta),x(1+\eta)],\qquad
+ \Scal_m(j,\eta)=\frac{j^2}{N\log x}\sum_{n\in I}W(n).
+\end{equation}
+\begin{theorem}[Critical heat profile]\label{th:main}
+If $j/\sqrt m\to\lambda\in(0,\infty)$ and $j\eta\to s\in[0,\infty)$, then, with $\varphi$ Euler's totient,
+\begin{equation}\label{eq:main}
+\boxed{\displaystyle \Scal_m(j,\eta)\longrightarrow \Phi_\lambda(s)=\frac2\pi\sum_{n\ge1}\frac{\varphi(n)}{n^2}
+ \exp\!\left(-\frac{2\pi^2\lambda^2 n^2}{9}\right)\sin(2\pi ns).}
+\end{equation}
+\end{theorem}
+\noindent The series is absolutely convergent, including at rational $s$. The heat parameter is fixed by the exact ratio $\sigma/N$ in \eqref{eq:setup}. Theorem~\ref{th:edge} below gives a quantitative version before taking the limit.
+\subsection{Interpretation and related work}
+The uniform-residue assertion follows from $\sum_{d\mid n}\Lambda(d)=\log n$. In contrast, $T$ in \eqref{eq:setup} concentrates near $N$. A divisor with complementary factor $k$ has the form $T/k$. At $k=j$ the fluctuation scale of $T/j$ is $\sigma/j$, whereas consecutive centres are separated by $N/(j(j+1))$. Their ratio is $(j+1)/(3\sqrt{m-1})$. Figure~\ref{fig:heat} shows the limiting profile when these scales are comparable.
+\par
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=13.1cm,y=3.4cm]
+\foreach \y in {-.5,0,.5}{\draw[rulegray,thin] (0,\y)--(1,\y);\node[lab,left] at (0,\y){$\y$};}
+\foreach \x/\labelx in {0/0,.25/{1/4},.5/{1/2},.75/{3/4},1/1}{\draw[rulegray,thin] (\x,-.64)--(\x,.64);\node[lab,below] at (\x,-.65){$\labelx$};}
+\input{heat.tex}
+\node[lab,right] at (1.015,0){$s$};
+\end{tikzpicture}\\[2pt]
+{\small\legendline{tealplot}{$t=10^{-4}$}\qquad\legendline{blueplot}{$t=10^{-2}$}\qquad\legendline{rustplot}{$t=10^{-1}$}}
+\caption{Limiting window sums at heat time $t=\lambda^2/18$, using 120 harmonics. The jump of $-4/\pi^2$ at $1/2$ in the initial profile becomes a zero at all positive times. \plotcredit}\label{fig:heat}
+\end{figure}
+\noindent\textbf{Rank statistics.} For tie-free Spearman correlation $\rho$, $T-N=-N\rho/3$. Van de Wiel and Di Bucchianico~\cite{wiel} use a permanent for the exact law. Chen and Fang~\cite{chen} give a quantitative combinatorial central limit theorem using Stein's method. For related atom bounds see \cite{do,hunter}. We give a direct transposition proof; a permanent inequality of Roos~\cite{roos} offers another route to Fourier decay. Only the stronger local estimate uses Barvinok's zero-free disk~\cite{barv}.
+
+\noindent\textbf{Divisibility.} For binomial sums, Weber~\cite{weber} already gives a uniform theta approximation with a phase determined by the mean and damping determined by the variance. Our setting involves dependent ranks. More importantly, our observable is a sum of coefficients \emph{after} a nonlinear Dirichlet operation, rather than a single probability of divisibility.
+
+\noindent\textbf{The reciprocal Jacobian.} In Davenport's identity~\cite{dav,dj}, the weights $\mu(d)/d$ on the midpoint sawtooth $S(ds)$ leave just $(2/\pi)\sin(2\pi s)$: the divisor sum is $\sum_{d\mid n}\mu(d)$. Here the change of variable $u=N/r-jd$ contributes
+\[
+ \frac{j^2}{N}\left|\frac{dr}{du}\right|=\frac{j^2}{(jd+u)^2}\longrightarrow\frac1{d^2}.
+\]
+The weights become $\mu(d)/d^2$. Thus $\sum_{d\mid n}\mu(d)/d=\varphi(n)/n$ replaces the cancellation, and every harmonic survives. This change of weights, not the Fourier identity itself, is the arithmetic step.
+\subsection{A uniform formula for the two endpoints}\label{sec:edges}
+Use the midpoint convention for the periodic function
+\[
+ S(u)=\begin{cases}1-2\fracpart{u},&u\notin\Z,\\0,&u\in\Z,\end{cases}
+ \qquad \Phi_0(u)=\sum_{d\ge1}\frac{\mu(d)}{d^2}S(du).
+\]
+Here $\mu$ is the Möbius function and $\fracpart{u}=u-\lfloor u\rfloor$. The series is uniformly absolutely convergent. For a standard normal $Z$ let
+\begin{equation}\label{eq:heat}
+ P_v(u)=\E\Phi_0(u+vZ)\quad(v>0),\qquad
+ h=\frac{j}{3\sqrt{m-1}},\qquad s_m=j\eta.
+\end{equation}
+The two reciprocal endpoints are $a_*=j/(1+\eta)$ and $b_*=j/(1-\eta)$. Their displacements from the integer $j$ have different magnitudes, and so do their standard deviations. Put
+\begin{equation}\label{eq:edges}
+ E_m=\frac12\left[P_{h/(1-\eta)}\!\left(\frac{s_m}{1-\eta}\right)
+             +P_{h/(1+\eta)}\!\left(\frac{s_m}{1+\eta}\right)\right].
+\end{equation}
+\begin{theorem}[Two-endpoint estimate]\label{th:edge}
+For $1\le j\le C\sqrt m$ and $0<\eta\le1/2$, uniformly as $m\to\infty$,
+\begin{equation}\label{eq:quant}
+ \Ccal_m:=\frac{j^2}{N\log x}\sum_{n\in I}(W(n)-\Lambda(n))
+ = E_m+O_C(\eta+m^{-1/2}).
+\end{equation}
+If also $j\eta\le A$, then $\Scal_m=\Ccal_m+O_{A,C}(1/\log m)$.
+\end{theorem}
+\noindent The logarithmic error is only for restoring the von Mangoldt background. In particular, \eqref{eq:quant} retains information on much smaller scales when the background is explicitly subtracted.
+\subsection*{Deduction of Theorem~\ref{th:main}}
+The sine coefficient of $S$ at $k\ge1$ is $2/(\pi k)$. In the series for $\Phi_0$ the coefficient at $n$ is therefore
+\[
+ \frac{2}{\pi n}\sum_{d\mid n}\frac{\mu(d)}d=\frac{2\varphi(n)}{\pi n^2}.
+\]
+This calculation uses uniform convergence of the sum over $d$, not absolute convergence of the undamped Fourier series. Gaussian convolution on $\T=\R/\Z$ multiplies frequency $n$ by $\exp(-2\pi^2 v^2n^2)$. Hence $P_{\lambda/3}=\Phi_\lambda$ pointwise. In \eqref{eq:edges}, both arguments tend to $s$ and both widths tend to $\lambda/3>0$. Continuity and Theorem~\ref{th:edge} give \eqref{eq:main}. Equivalently,
+\begin{equation}\label{eq:semigroup}
+ \Phi_\lambda=\exp\!\left(\frac{\lambda^2}{18}\partial_s^2\right)\Phi_0.
+\end{equation}
+Sections~\ref{sec:lattice} and~\ref{sec:univ} give a direct proof of Theorem~\ref{th:main} without a local estimate or a quantitative sieve. We use Theorem~\ref{th:edge} when $h$ tends to zero, where convergence of individual harmonics no longer suffices.
+\section{Transpositions and the rank statistic}\label{sec:lattice}
+\subsection{Lattice estimates}
+Write $p(t)=\PP(T=t)$, $F(\theta)=\E\exp(2\pi i\theta T)$ and $\|\theta\|=\dist(\theta,\Z)$. We first prove a concentration bound. Suppose swapping two labels changes $f(\pi)$ by at most $L$. Reveal the labels in order. Two choices of the next label give completions coupled by that swap. Each Doob increment $D_i$ therefore has conditional range of width at most $L$. Hoeffding's lemma gives
+\[
+ \E[\exp(uD_i)\mid\mathcal F_{i-1}]\le\exp(u^2L^2/8),\qquad
+ \PP(f-\E f\le -z)\le\exp(-2z^2/(mL^2))\quad(z>0).
+\]
+Indeed the second derivative of the conditional log moment generating function is a tilted variance, at most $L^2/4$. Integrate twice from zero, iterate the bound and optimise at $u=-4z/(mL^2)$. Apply the same proof to $-f$ for the upper tail.
+\begin{lemma}[Fourier decay and smoothness]\label{lem:fourier}
+There is an absolute $c>0$ such that
+\begin{equation}\label{eq:fourier}
+ |F(\theta)|\ll\exp\{-c\min(m^5\|\theta\|^2,m)\}.
+\end{equation}
+Consequently $\sup_t p(t)\ll m^{-5/2}$ and $\sup_t|p(t+1)-p(t)|\ll m^{-5}$.
+\end{lemma}
+\begin{proof}
+Set $\alpha=\|\theta\|$, $m\ge16$. Taking alternate edges of chains modulo $r\le m/2$ gives at least $(m-r)/2\ge m/4$ disjoint pairs at distance $r$. Condition on their unordered label sets $\{a_e,b_e\}$ and all unmatched labels. The orientations are independent fair choices. The conditional modulus is
+\[
+ \prod_e|\cos(\pi r\alpha(a_e-b_e))|\le\exp(-S_*/2),\quad
+ S_*=\sum_e\sin^2(\pi r\alpha(a_e-b_e)).
+\]
+For $\alpha\le4/m^2$ take $r=\lfloor m/8\rfloor$. The number of pairs with $|a_e-b_e|\ge m/4$ has mean $\gg m$ by counting distinct labels, and changes by at most two per swap. Except with probability $\ll\exp(-cm)$ it exceeds half its mean. For each such pair $m^2\alpha/64\le r\alpha|a_e-b_e|\le1/2$, so $\sin(\pi u)\ge2u$ on $[0,1/2]$ gives $S_*\gg m^5\alpha^2$.
+
+For $4/m^2<\alpha<1/m$ choose $r=\lceil1/(m\alpha)\rceil\le m/2$; then $1/m\le r\alpha<1/m+\alpha<2/m\le1/2$. For $\alpha\ge1/m$ take $r=1$. In both cases $\beta=r\alpha=\|r\theta\|\ge1/m$. The geometric sum has modulus at most $(2\beta)^{-1}\le m/2$, so each summand has expectation
+\[
+ \frac{m^2-|\sum_{a=1}^m\exp(2\pi i\beta a)|^2}{2m(m-1)}\ge3/8.
+\]
+Thus $\E S_*\ge3m/32$. A swap affects at most two terms in $[0,1]$, so $L=2$ and $\PP(S_*<3m/64)\le\exp(-9m/8192)$. Else the product is at most $\exp(-3m/128)$. Averaging proves \eqref{eq:fourier}, adjusting constants for small $m$. Integrate on $[-1/2,1/2]$ by Fourier inversion, inserting $|\exp(2\pi i\theta)-1|\le2\pi|\theta|$ for the difference.
+\end{proof}
+\noindent\textbf{Modular consequence.} Summing \eqref{eq:fourier} over nonzero characters, folding about $r/2$ and using $\exp(-c\min(u,m))\le\exp(-cu)+\exp(-cm)$, gives
+\begin{equation}\label{eq:mod}
+ |a(r)-1|\ll\sum_{\ell\ge1}\exp(-c m^5\ell^2/r^2)+r\exp(-cm).
+\end{equation}
+In particular the accuracy for $r\le m^{5/2-\eps}$ is stretched exponential for $0<\eps<1/2$.
+\subsection{Gaussian fluctuations by transposition}
+The rearrangement inequality gives $2N/3\le T\le4N/3$; reversing labels sends $T$ to $2N-T$. Since $\E\pi(i)=(m+1)/2$, summation gives the mean in \eqref{eq:setup}. Write
+\[
+ x_i=(m+1)/2-i,\qquad y_r=r-(m+1)/2,\qquad c_{ir}=x_i y_r.
+\]
+Then $T-N=\sum_i c_{i,\pi(i)}$, $\sum x_i=\sum y_i=0$ and $\sum x_i^2=\sum y_i^2=B=m(m^2-1)/12$. Sampling without replacement gives $\E y_{\pi(i)}^2=B/m$ and $\E y_{\pi(i)}y_{\pi(k)}=-B/[m(m-1)]$ for $i\ne k$. Thus $\sigma^2=B^2/(m-1)$, as claimed.
+\begin{lemma}[Compact-frequency Gaussian limit]\label{lem:cf}
+For $X=(T-N)/\sigma$ and each fixed $R>0$,
+\[
+ \chi(u):=\E\exp(iuX)=\exp(-u^2/2)+O_R(m^{-1/2})\qquad (|u|\le R).
+\]
+\end{lemma}
+\begin{proof}
+Choose an ordered pair of distinct positions $I,J$ uniformly and transpose their labels. The new $X'$ and $X$ are exchangeable. With $\Delta=X'-X$ and $\gamma=2/(m-1)$,
+\[
+ \Delta=(x_I-x_J)(y_{\pi(J)}-y_{\pi(I)})/\sigma,\quad
+ |\Delta|\ll m^{-1/2},\quad \E(\Delta\mid\pi)=-\gamma X.
+\]
+Indeed summing the numerator over $I,J$ gives $-2m(T-N)$ by the zero sums. Exchangeability gives $\E\Delta^2=-2\E X\Delta=2\gamma$ and $\E|\Delta|^3\ll m^{-3/2}$. Also
+\[
+ V(\pi)=\E(\Delta^2\mid\pi)=
+ \frac{\sum_{i\ne k}(x_i-x_k)^2(y_{\pi(i)}-y_{\pi(k)})^2}{m(m-1)\sigma^2}.
+\]
+A transposition affects $O(m)$ terms of size $O(m^4)$ over a denominator $\asymp m^7$. The concentration bound of Section~\ref{sec:lattice} with $L\ll m^{-2}$, integrated over both tails, gives $\E|V-2\gamma|\ll m^{-3/2}$. Now expand the antisymmetric identity
+\begin{align*}
+ 0&=\E[\Delta(\exp(iuX')+\exp(iuX))]\\
+  &=-2\gamma\E[X\exp(iuX)]+iu\E[V\exp(iuX)]+O(u^2\E|\Delta|^3)\\
+  &=2i\gamma\big(\chi'(u)+u\chi(u)\big)+O_R(m^{-3/2}).
+\end{align*}
+Multiply the resulting differential equation by $\exp(u^2/2)$ and integrate from zero, using $\chi(0)=1$.
+\end{proof}
+Lévy's continuity theorem now gives the central limit theorem, but the transfer below uses the characteristic functions directly. It requires neither a combinatorial central limit theorem nor a local limit theorem.
+\section{An arithmetic transfer theorem}\label{sec:univ}
+Let $T$ now be any sequence of integer-valued random variables with means $N\to\infty$ and standard deviations $\sigma$. Keep \eqref{eq:definition}--\eqref{eq:window} and the notation $F,\chi$ for the two characteristic functions. The following are sufficient conditions, not a characterisation.
+\begin{theorem}[Critical transfer]\label{th:univ}
+Suppose for fixed $c,C,\delta>0$ that $N^{1/2+\delta}\le\sigma=o(N)$,
+\[
+ |F(\theta)|\le C\exp\{-c\min(\sigma^2\|\theta\|^2,N^\delta)\},
+ \qquad \chi(u)\longrightarrow\exp(-u^2/2)
+\]
+for all real frequencies, with the bound uniform in $\theta$. If $j\sigma/N\to\nu>0$ and $j\eta\to s\ge0$ with finite limits, then
+\[
+ \boxed{\displaystyle\Scal_m(j,\eta)\longrightarrow P_\nu(s)
+ =\left(\exp\!\left(\frac{\nu^2}2\partial_s^2\right)\Phi_0\right)(s).}
+\]
+\end{theorem}
+No support bound is needed. A Gaussian weak limit suffices for the second hypothesis; conversely pointwise characteristic convergence here is uniform on compacts since $\E|X|\le1$. For the rank statistic take $\delta=1/4$ in Lemmas~\ref{lem:fourier} and~\ref{lem:cf}. Then $\nu=\lambda/3$, proving Theorem~\ref{th:main} once the transfer is proved.
+\subsection{Why the logarithmic derivative linearises}
+\noindent\textit{Proof of Theorem~\ref{th:univ}.}
+Write $h_0=a-\ind$ with $\ind(n)=1$, $b=\mu*h_0$ and $U=W-\Lambda$. Since $h_0(1)=b(1)=0$, the factor $\epsilon_1+b$ is invertible, where $\epsilon_1$ is the convolution unit. Apply $L$ to $a=\ind*(\epsilon_1+b)$. The product rule follows from $\log(uv)=\log u+\log v$; $L\ind=\ind*\Lambda$ by unique factorisation. Hence
+\begin{equation}\label{eq:linear}
+ U=Lb-U*b,\qquad \sum_{n\le2N}|U(n)-b(n)\log n|\ll\exp(-c' N^\delta).
+\end{equation}
+For the bound take $D=\lceil\sqrt{2N}\rceil$. At every $r\le D$, inversion over nontrivial characters gives $|h_0(r)|\le Cr\exp(-c' N^\delta)$ since $\sigma^2/D^2\gg N^{2\delta}$. With $\|f\|_Y=\sum_{n\le Y}|f(n)|$ this gives $\|b\|_D\ll\exp(-c'N^\delta)$, allowing $c'$ to decrease. Absorb $\|U\|_D\|b\|_D$ in the identity to get the same for $\|U\|_D$. Every product $uv\le2N$ has a factor at most $D$, so
+\[
+ \|U*b\|_{2N}\le\|U\|_D\|b\|_{2N}+\|U\|_{2N}\|b\|_D.
+\]
+Since $a(r)\le r$, $\|b\|_Y\le\sum_{r\le Y}(r+1)Y/r=O(Y^2)$. Absorb again to get $\|U\|_{2N}=O(N^2\log N)$, proving \eqref{eq:linear}.
+
+\subsection*{Why the separation of scales matters}
+For the rank statistic, $\sqrt{2N}\asymp m^{3/2}$ while $\sigma\asymp m^{5/2}$. A cutoff of order $m^2$ lies strictly between these scales: it captures a small factor in every product under consideration while keeping all its nontrivial characters exponentially small. For a sum of independent identically distributed variables with fixed positive mean and finite nonzero variance, $\sigma\asymp\sqrt N$. The same estimate then gives no small error at the required cutoff. That is a limitation of this argument, not an impossibility result for other methods.
+\subsection{From a wrapped Gaussian to the totient series}
+Put $Y=N/j^2\sim\sigma^2/(\nu^2 N)$, so $Y\gg N^{2\delta}$, $j\to\infty$ and $x\sim\sigma/\nu$. For fixed $d$ and $r\in I/d$, put $u_r=N/r-jd$. Then
+\[
+ -\frac{s_m d}{1+\eta}\le u_r<\frac{s_m d}{1-\eta},\qquad
+ \frac{\sigma}{r}=\frac{\sigma}{N}(jd+u_r)\longrightarrow\nu d.
+\]
+For fixed $\ell$, $F(\ell/r)=\exp(2\pi i\ell u_r)\chi(2\pi\ell\sigma/r)$ since $jd$ is integral. For \emph{all} $d$, $r\le C_\nu\sigma/d$, so the uniform Fourier hypothesis gives for $1\le\ell\le r/2$
+\[
+ |F(\ell/r)|\ll_\nu \exp(-c_\nu d^2\ell^2)+\exp(-cN^\delta).
+\]
+Pair conjugates in character inversion (the possible middle term is negligible). Summation and compact convergence give, uniformly for fixed $d$,
+\[
+ h_0(r)=G_d(u_r)+o(1),\qquad
+ G_d(u)=2\sum_{\ell\ge1}\exp(-2\pi^2\nu^2d^2\ell^2)\cos(2\pi\ell u).
+\]
+The mesh is $u_r-u_{r+1}=N/[r(r+1)]=(d^2/Y)(1+O_d(1/j))$, since $1/r=O_d(1/j)$ here. The derivative of $G_d$ is bounded; moving either endpoint by $o(1)$ changes the integral by $o(1)$. Thus even for $s=0$,
+\[
+ \frac1Y\sum_{r\in I/d}h_0(r)\longrightarrow\frac1{d^2}\int_{-sd}^{sd}G_d(u)\dd u
+ =\frac2{\pi d^2}\sum_{\ell\ge1}\frac{\exp(-2\pi^2\nu^2d^2\ell^2)}{\ell}\sin(2\pi\ell ds).
+\]
+\textbf{Uniform tail.} The same Fourier \emph{bound}, not the fixed-$d$ limit, gives $|h_0(r)|\ll_\nu\exp(-c_\nu d^2)+r\exp(-cN^\delta)$, also valid at $r=1$. There are at most $1+2s_mY/d$ integers in $I/d$. Hence for $M\ge0$,
+\[
+ \frac1Y\sum_{d>M}\sum_{r\in I/d}|h_0(r)|
+ \ll_{\nu,s}\sum_{d>M}(d^{-1}+Y^{-1})\exp(-c_\nu d^2)+o(1).
+\]
+The error is exponentially small after summing polynomially many pairs $dr\le2N$. At $M=0$ we get $\sum_I|b(n)|\ll_{\nu,s}Y$. Sending $M\to\infty$ after the limit superior justifies summing the fixed-$d$ limits against $\mu(d)$.
+\subsection*{Collecting the harmonics}
+The resulting double series is absolutely convergent. Grouping $n=d\ell$ gives
+\[
+ \lim\frac1Y\sum_{n\in I}b(n)=\frac2\pi\sum_{n\ge1}
+ \underbrace{\left(\sum_{d\mid n}\frac{\mu(d)}{dn}\right)}_{\varphi(n)/n^2}
+ \exp(-2\pi^2\nu^2 n^2)\sin(2\pi ns)=P_\nu(s).
+\]
+By \eqref{eq:linear} and $\log n=\log x+O(\eta)$ on $I$, replacing $b$ by $(W-\Lambda)/\log x$ costs at most
+\[
+ O_{\nu,s}\!\left(\frac{\eta}{\log x}+\frac{\exp(-c'N^\delta)}{Y\log x}\right)=o(1).
+\]
+\subsection{The prime background and a second ensemble}
+The interval has length $2s_mY\ll_s Y$. Fix $z$ and put $P_z=\prod_{p\le z}p$. Eventually its lower endpoint $x(1-\eta)$ exceeds $z$, so every prime in $I$ is coprime to $P_z$. Inclusion--exclusion counts all such coprime integers as
+\[
+ 2s_mY\prod_{p\le z}(1-1/p)+O_z(1).
+\]
+Divide by $Y$, then send $z$ to infinity. The reciprocal product dominates $\sum_{n\le z}1/n$, so the prime count is $o(Y)$. For each exponent $k\ge2$ the number of $k$th powers in $I$ is $O_s(1+Y/\sqrt x)$ by the mean value theorem on $[x/2,2x]$. There are $O(\log x)$ exponents. This is $o(Y)$ in total because $Y\gg N^{2\delta}$. Hence $\sum_I\Lambda(n)=o(Y\log x)$, completing Theorem~\ref{th:univ} and the direct proof of Theorem~\ref{th:main}.\hfill$\square$
+
+This sieve gives a limit, not a $1/\log x$ rate. We use Brun--Titchmarsh only for quantitative bounds below. At a zero of the profile there is no assertion that the resonance dominates the background.
+\subsection*{Example: inversions of a random permutation}
+Insert each successive maximum $k$ at a fresh uniform position. This produces a uniform permutation, and its inversion count $T$ is a sum of independent uniforms $V_k$ on $\{0,\ldots,k-1\}$. Consequently
+\[
+ N=\frac{m(m-1)}4,\qquad \sigma^2=\sum_{k=1}^m\frac{k^2-1}{12}
+ =\frac{m(m-1)(2m+5)}{72}.
+\]
+At fixed $u$, Taylor expansion of each centred characteristic function at $u/\sigma$ and summation of their logarithms give $-u^2/2+O_u(\sum k^3/\sigma^3)=-u^2/2+O_u(m^{-1/2})$. Indeed the largest argument times $k$ is $O_u(m^{-1/2})$, so the quadratic log remainders are absorbed by the cubic terms.
+
+For $\alpha=\|\theta\|\ge1/m$ and $k\ge3m/4$ each geometric average has modulus at most $1/(2k\alpha)\le2/3$. For $\alpha<1/m$ its squared modulus is $1-2\E\sin^2(\pi\alpha(V_k-V_k'))$ with $V_k'$ independent. A positive fraction of pairs differ in absolute value by between $m/8$ and $m/4$, so the square is at most $1-cm^2\alpha^2$. Multiplying gives a bound $C\exp(-c\min(m^3\alpha^2,m))$. Thus Theorem~\ref{th:univ} applies with $\delta=1/5$.
+
+For $j/\sqrt m\to\lambda>0$ the inversion count gives $\nu=2\lambda/3$ and heat time $2\lambda^2/9$, four times the rank-statistic time. No analogous claim for general polynomial weights is needed. We return to the original $T$ from now on.
+\section{Proof of the two-endpoint estimate}
+\subsection{Local normal approximation}
+\noindent For the rank statistic we may take $D=\lfloor m^2/4\rfloor$ in the proof of \eqref{eq:linear}: $D^2>2N$ eventually, and \eqref{eq:mod} gives errors exponentially small in $m$. Thus
+\[
+ \sum_{n\le2N}|W(n)-\Lambda(n)-b(n)\log n|\ll\exp(-cm).
+\]
+The same absorption through $m^{5/2-\eps}$ yields $\|W-\Lambda\|_{m^{5/2-\eps}}\ll_\eps\exp(-cm^{2\eps})$ for $0<\eps<1/2$. The extra work for Theorem~\ref{th:edge} is to approximate discontinuous functions of $T$ even when the Gaussian width in the phase variable tends to zero.
+\begin{lemma}[Local normal approximation]\label{lem:normal}
+With $g(z)=(2\pi)^{-1/2}\exp(-z^2/2)$,
+\begin{equation}\label{eq:local}
+\sup_{t\in\Z}\left|p(t)-\frac1\sigma g\!\left(\frac{t-N}{\sigma}\right)\right|\ll\frac1{m\sigma}.
+\end{equation}
+The corresponding sum of absolute errors is $O(m^{-1/2})$.
+\end{lemma}
+\begin{proof}
+For $X=(T-N)/\sigma$, write $M(z)=\E\exp(zX)=\per(\exp(zc_{ir}/\sigma))/m!$, with the exponential taken entrywise. Barvinok~\cite[Theorem 1.3]{barv} proves nonvanishing of a permanent if every entry is within $0.195$ of $1$. As $\max|c_{ir}|/\sigma\ll m^{-1/2}$, this applies throughout $|z|\le c_0\sqrt m$ for a sufficiently small absolute $c_0$. Let $G=\log M$ be the branch vanishing at zero. Since $|X|\ll\sqrt m$, $\Re G\le C m$ there. Borel--Carathéodory on the half-radius disk and Cauchy's estimate give
+\[
+ |[z^r]G(z)|\le C_1 m\left(2/(c_0\sqrt m)\right)^r.
+\]
+Symmetry makes $G$ even and $G''(0)=1$. Summing the geometric majorant from degree four gives $G(iu)=-u^2/2+O(u^4/m)$ for $|u|\le c_1\sqrt m$. Reduce $c_1$ so the remainder is at most $u^2/4$ in modulus. Then
+\[
+ |M(iu)-\exp(-u^2/2)|\ll (u^4/m)\exp(-u^2/4).
+\]
+On $c_1\sqrt m\le|u|\le\pi\sigma$, \eqref{eq:fourier} bounds $|M(iu)|$ by $O(\exp(-c_2m))$. Compare lattice inversion on this full period with Gaussian inversion on $\R$, both with prefactor $1/(2\pi\sigma)$. The integrated error is $O(1/m)$ before this prefactor. Summing \eqref{eq:local} on $[2N/3,4N/3]$ costs $O(N/(m\sigma))$; only an exponentially small Gaussian tail lies outside.
+\end{proof}
+\noindent This local estimate controls the error against any bounded test function on the lattice. In particular it applies to a sawtooth whose number of jumps grows with $m$.
+\subsection{Complementary divisors and moving intervals}\label{sec:transfer}
+We prove Theorem~\ref{th:edge}. Write $x_\pm=x(1\pm\eta)$, $V=T/N$ and $w(y)=\log y/\log x$. Throughout $1\le j\le C\sqrt m$. Set $B=\lceil x_+/D\rceil\asymp m/j$. After \eqref{eq:linear}, expand $b$ and discard $d>B$: there $r\in I/d$ implies $r<D$, so \eqref{eq:mod} beats the polynomial number of terms. Thus
+\begin{align}
+ \Ccal_m&=\sum_{d\le B}\mu(d)Q_d+O(\exp(-cm)),\label{eq:split}\\
+ Q_d&=\frac{j^2}N\sum_{r\in I/d}w(dr)(a(r)-1).\notag
+\end{align}
+The key is to keep the subtraction until the sum over complementary divisors has become a discrepancy.
+\subsection*{A uniform interval estimate}
+Extend $p$ by zero and put $q(t)=(t/N)p(t)$ for integer $t$. Lemma~\ref{lem:fourier} gives
+\[
+ \|q\|_\infty\ll m^{-5/2},\qquad
+ \sum_t|q(t+1)-q(t)|\ll N m^{-5}+N^{-1}\ll m^{-2}.
+\]
+For any $k\ge1$, any interval of integers has discrepancy at most one for the sequence $\ind_{k\mid t}-1/k$. On the interval $dt/k\in I$, the multiplier $w(dt/k)$ is monotone and uniformly bounded. Summation by parts, including the two cut endpoints, therefore gives
+\begin{equation}\label{eq:joint}
+ \left|\sum_{t:\,dt/k\in I}q(t)w(dt/k)(\ind_{k\mid t}-1/k)\right|\ll m^{-2}.
+\end{equation}
+This is a joint estimate for divisibility and location. No conditioning on a Gaussian event or independence of residues is used.
+\subsection*{The discrete term and its exact continuous counterpart}
+In the $a$ term of $Q_d$, substitute $r=t/k$ for each divisor of $t$. The result is
+\[
+ j^2\sum_{k\asymp jd}\frac1k\sum_{t:\,dt/k\in I} q(t)w(dt/k)\ind_{k\mid t}.
+\]
+The range follows from $2/3\le V\le4/3$. Replacing the indicator by $1/k$ costs $O(j^2/m^2)$ by \eqref{eq:joint}. In the subtracted term replace the sum of $w(dr)$ by its integral, costing $O(j^2/N)$ by monotonicity. For each $T$ change variables $r=T/u$ in that integral. With the half-open interval and density
+\begin{equation}\label{eq:J}
+ J_d=[d a_* V,d b_* V),\qquad f_d(u)=\frac{j^2 V}{u^2}\,w(dT/u),
+\end{equation}
+we obtain
+\begin{equation}\label{eq:disc}
+ Q_d=\E\left[\sum_{k\in J_d\cap\Z}f_d(k)-\int_{J_d} f_d(u)\dd u\right]+O(j^2/m^2+j^2/N).
+\end{equation}
+This argument includes windows containing just one integer, or no integers at all.
+\subsection{From discrepancies to heat flow}\label{sec:finish}
+For $u\in J_d$, $u=jdV(1+O(\eta))$ and $dT/u\in I$. Thus
+\[
+ \sup_{J_d}|f_d-d^{-2}|\ll (\eta+|V-1|)/d^2,\qquad
+ \TV_{J_d}(f_d)\ll\eta/d^2.
+\]
+The second estimate follows by differentiating \eqref{eq:J}, since $|f'_d(u)|\ll1/(jd^3)$ and $|J_d|\ll jd\eta$. The sum-minus-integral of a function on any interval is bounded in absolute value by a constant times its supremum plus its total variation, by partial summation. Apply this to $f_d-d^{-2}$, not to the two uncentred terms separately. Since $\E|V-1|\le\sigma/N$, \eqref{eq:disc} becomes
+\[
+ Q_d=\frac1{d^2}\E[H(db_*V)-H(da_*V)]
+ +O\!\left(\frac{\eta+m^{-1/2}}{d^2}+\frac{j^2}{m^2}+\frac{j^2}{N}\right),
+\]
+where $H(y)=\lceil y\rceil-y-1/2$. Indeed $\#([a,b)\cap\Z)=\lceil b\rceil-\lceil a\rceil$. This convention matters at lattice points. Summing the errors in \eqref{eq:split} costs $O_C(\eta+m^{-1/2})$, since $Bj^2/m^2\ll j/m$.
+\subsection*{Smoothing the two discontinuous endpoints}
+For $z\in\{a_*,b_*\}$ replace $p(t)$ by $g((t-N)/\sigma)/\sigma$ in the expectation of $H(dzt/N)$, at cost $O(m^{-1/2})$ by Lemma~\ref{lem:normal}. Replacing this Gaussian lattice sum by its integral costs $O(1/\sigma+dz/N)$. Indeed, on each block of length $\sigma$ the sawtooth has variation $O(1+dz\sigma/N)$; the Gaussian density and its variation on the block numbered $l$ from $N$ are $O(\exp(-c l^2)/\sigma)$. Sum the blockwise product variation. The mesh error is uniform even for $d=B$, since $Bz\ll m$.
+
+The continuous integral equals $\tfrac12\E S(dz(1+Z/(3\sqrt{m-1})))$; the Gaussian does not charge discontinuities. Extend the $d$ sum to infinity at cost $O(1/B)$. We have obtained
+\[
+ \Ccal_m=\tfrac12\big[P_{b_*/(3\sqrt{m-1})}(b_*)-P_{a_*/(3\sqrt{m-1})}(a_*)\big]
+ +O_C(\eta+m^{-1/2}).
+\]
+Oddness, periodicity and $j\in\Z$ give \eqref{eq:edges} exactly.
+\subsection*{Restoring the prime powers}
+If $j\eta\le A$, cover $I$ by an interval of length $Y=(2A+1)N/j^2\gg_C m^2$. Brun--Titchmarsh~\cite[Theorem 3.9]{mv} bounds the number of primes by $O(Y/\log Y)$; their total log weight is $O_{A,C}(Y)$. Higher powers below $2x$ cost $O(\sqrt x\log^2(2x))=o(Y)$ by counting bases and exponents. Thus $\sum_I\Lambda(n)\ll_{A,C}N/j^2$. Division by the normalisation finishes Theorem~\ref{th:edge}.\hfill$\square$
+\subsection*{A theta estimate before Dirichlet inversion}
+For comparison with Weber's binomial result, the argument of Lemma~\ref{lem:normal} also gives, uniformly for integers $1\le r\le C\sigma$,
+\[
+ a(r)=\sum_{\ell\in\Z}\exp\!\left(2\pi i\ell N/r-2\pi^2\ell^2\sigma^2/r^2\right)+O_C(m^{-1}).
+\]
+Indeed, use representatives $-r/2<\ell\le r/2$ in character inversion. At $u=2\pi\ell\sigma/r$ the small-frequency errors sum to $O_C(m^{-1})$ because the mesh is at least $2\pi/C$ and the majorant is $u^4\exp(-u^2/4)/m$. The other characters and the missing Gaussian tail cost exponentially little. This explains the Gaussian harmonics in a single modulus; the two-endpoint argument also works when the moduli exceed $\sigma$.
+\section{Isolated peaks and the joint rational boundary}\label{sec:boundary}
+At a reduced rational $r=p/q$ put $M_r=\Phi_0(r)$ and $\Delta_q=\Phi_0(r^+)-\Phi_0(r^-)$. By absolute convergence the midpoint is $M_r$, and only indices divisible by $q$ jump. With Jordan's totient $J_2(q)=q^2\prod_{p\mid q}(1-p^{-2})$, we have
+\begin{equation}\label{eq:jump}
+ \Delta_q=2\sum_{q\mid d}\frac{\mu(d)}{d^2}
+ =\frac{12\mu(q)}{\pi^2 J_2(q)},\qquad \Delta_2=-4/\pi^2.
+\end{equation}
+The last identity follows by writing $d=qk$ and using the absolutely convergent Euler product; if $q$ is not squarefree both sides vanish. At irrationals $\Phi_0$ is continuous.
+\begin{corollary}[Subcritical limits]\label{cor:joint}
+Suppose $j=o(\sqrt m)$, $\eta\to0$, and $s_m=j\eta\to r\ge0$. For irrational $r$, $\Scal_m\to\Phi_0(r)$. For rational $r=p/q$ in lowest terms define
+\[
+ z_+=\frac{s_m-r+r\eta}{h},\qquad z_-=\frac{s_m-r-r\eta}{h},\qquad h=\frac{j}{3\sqrt{m-1}}.
+\]
+With $G_0$ the standard normal distribution function, even if the two offsets do not converge,
+\begin{equation}\label{eq:rational}
+ \boxed{\displaystyle\Scal_m=M_r+\frac{\Delta_q}{2}\big[G_0(z_+)+G_0(z_-)-1\big]+o(1).}
+\end{equation}
+\end{corollary}
+\begin{proof}
+For a Gaussian of mean $u\to r$ and standard deviation $v\downarrow0$, its mass on the right of $r$ is $G_0((u-r)/v)$. Outside any fixed neighbourhood the mass vanishes. The one-sided limits therefore give $P_v(u)=M_r+\Delta_q[G_0((u-r)/v)-1/2]+o(1)$. Substitute the two pairs $(u,v)$ from \eqref{eq:edges}; the standardised shifts are exactly $z_+$ and $z_-$. The same argument at a continuity point needs no offsets.
+\end{proof}
+\subsection*{Three consequences}
+\noindent\textbf{Peaks.} At $r=0$, both offsets equal $3\eta\sqrt{m-1}$. Hence for $j\eta\to0$ and $\eta\sqrt m\to\infty$,
+\begin{equation}\label{eq:peaks}
+ \sum_{n\in I} W(n)\sim\frac{6}{\pi^2}\frac{N}{j^2}\log\frac Nj.
+\end{equation}
+For $\eta=m^{-1/4}$ this includes every $j=o(m^{1/4})$. When $\eta\sqrt m\to c\ge0$, the normalised limit is $(2G_0(3c)-1)/\zeta(2)$ instead. Thus a very narrow window captures only part of a peak.
+
+\noindent\textbf{Sign.} At fixed irrational $r$ near $1$ from below, $\Phi_0(r)$ is negative: its left limit at $1$ is $-1/\zeta(2)$. At fixed irrational $r$ near $0$ from above the sign reverses. This compares widths at the same centre when $j\to\infty$.
+
+\noindent\textbf{Midpoints.} The iterated limit $\lim_{\lambda\downarrow0}\Phi_\lambda(r)=M_r$ follows by symmetry. In the joint limit the two displacements in \eqref{eq:rational} can be unequal. Neither endpoint may in general be discarded.
+\subsection{The boundary scale and the disappearance of peaks}
+\noindent Write $z=(s_m-r)/h$ and $\beta=r\eta/h$. Then the bracket in \eqref{eq:rational} is $G_0(z+\beta)+G_0(z-\beta)-1$. When $s_m\to r>0$,
+\[
+ \beta\sim\frac{3r^2\sqrt m}{j^2}.
+\]
+The boundary therefore splits into two resolved edges when $j=o(m^{1/4})$, a two-edge crossover at $j\asymp m^{1/4}$, and a single Gaussian transition when $m^{1/4}=o(j)$ but $j=o(\sqrt m)$. In the first case, for bounded $z$, the bracket tends to zero: the midpoint persists across the intervening region.
+Figure~\ref{fig:boundary} compares the three regimes.
+\par
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1.31cm,y=1.82cm]
+\foreach \y in {-1,0,1}{\draw[rulegray,thin](-5,\y)--(5,\y);\node[lab,left] at (-5,\y){$\y$};}
+\foreach \x in {-5,-3,-1,0,1,3,5}{\draw[rulegray,thin](\x,-1)--(\x,1);\node[lab,below] at (\x,-1.03){$\x$};}
+\input{boundary.tex}
+\node[lab,right] at (5.15,0){$z$};
+\end{tikzpicture}\\[2pt]
+{\small\legendline{tealplot}{$\beta=0$}\qquad\legendline{blueplot}{$\beta=1.5$}\qquad\legendline{rustplot}{$\beta=3$}}
+\caption{Normalised transition across a nonzero jump: subtract $M_r$ and divide by $\Delta_q/2$. At $r=1$ and $j\sim m^{1/4}$, the separation parameter tends to $3$. The curves show the limiting formula. \plotcredit}\label{fig:boundary}
+\end{figure}
+\begin{proposition}[Beyond the standard-deviation scale]\label{prop:far}
+If $j/\sqrt m\to\infty$, $j\le m$ and $j\eta\le A$, then $\Scal_m\to0$. More precisely, for $\sqrt m\le j\le m$,
+\[
+ |\Ccal_m|\ll_A\exp(-c j^2/m),\qquad |\Scal_m|\ll_A\exp(-c j^2/m)+1/\log m.
+\]
+\end{proposition}
+\begin{proof}
+For $r\in I/d$, \eqref{eq:mod} gives $|a(r)-1|\ll\exp(-c d^2 j^2/m)+r\exp(-cm)$. The count of such integers is $O_A(N/(j^2d)+1)$. By \eqref{eq:linear}, the first part after normalisation is bounded by
+\[
+ C_A\sum_{d\ge1}(d^{-1}+j^2/N)\exp(-c d^2j^2/m)\ll_A\exp(-c'j^2/m).
+\]
+The second part is exponentially small after polynomial summation. For the background, use the preceding prime bound with $Y\asymp_A N/j^2\gg m$; now the number of squares in the interval is $O(Y/\sqrt x+1)$ and powers with exponent at least three contribute $O(x^{1/3}\log^2 x)=o(Y)$ since $j\le m$. This proves the claim.
+\end{proof}
+\section{Sign and energy of the heat profile}
+\subsection{The sign on each half-period}
+Write $U(t,s)=\Phi_{\sqrt{18t}}(s)$ for the heat solution, distinct from the arithmetic function $W-\Lambda$. Gaussian damping justifies differentiation termwise for $t>0$, giving $U_t=U_{ss}$. Since $\varphi(n)/n^2\le1/n$, Parseval and dominated convergence give $U(t,\cdot)\to\Phi_0$ in $L^2(\T)$. Uniqueness with this trace follows from the Fourier coefficient equations $c_n'=-4\pi^2 n^2 c_n$.
+\begin{proposition}[Half-period sign rule]\label{prop:sign}
+For $t>0$ the only zeros of $U(t,\cdot)$ are the half-integers, and all are simple. For $0<s<1/2$,
+\[
+ U(t,s)\ge c_* \exp(-4\pi^2t)\sin(2\pi s),\qquad
+ c_*=\frac14+\frac{49}{36}+\frac1{16}-\zeta(2)>0.
+\]
+For $1/2<s<1$ the sign is negative, with the reflected bound.
+\end{proposition}
+\begin{proof}
+On the first open half-period consider just the first three terms
+\[
+ A(s)=S(s)-\tfrac14 S(2s)-\tfrac19 S(3s).
+\]
+Its slope is $-1/3$ off $1/3$. At $1/3$ it jumps from $19/36$ to $11/36$ and takes the midpoint there. At $1/2$ the left limit is $1/4$. Thus $A\ge1/4$ throughout the open interval. Since $\mu(4)=0$, the discarded tail is bounded in absolute value by $\sum_{d\ge5}d^{-2}=\zeta(2)-49/36-1/16$. This proves $\Phi_0\ge c_*$ in the interior.
+
+Oddness and periodicity impose zero Dirichlet data at $0$ and $1/2$. The restriction of the circle solution is the interval heat solution, by odd reflection. Its semigroup preserves order: approximate nonnegative $L^2$ data by nonnegative smooth compactly supported functions, apply the maximum principle, and pass to the limit at fixed positive time by heat-kernel smoothing. Compare the initial data with $c_*\sin(2\pi s)$ to obtain the inequality. It implies nonzero inward derivatives at both ends. Reflection gives the other half-period.
+\end{proof}
+Consequently for any fixed critical limit $s\notin\tfrac12\Z$, the actual window sum eventually has the sign of $\sin(2\pi s)$. At the half-integers only the normalised limit is zero: the discrete sum need not vanish. As $t\to\infty$,
+\[
+ U(t,s)=\frac2\pi\exp(-4\pi^2t)\sin(2\pi s)+O(\exp(-16\pi^2t))
+\]
+uniformly, by summing the harmonics $n\ge2$ using $\varphi(n)\le n$.
+\subsection{Energy loss and the rational jumps}
+Define $\mathcal E(t)=\int_0^1 U(t,s)^2\dd s$. Parseval gives, for $t\ge0$,
+\[
+ \mathcal E(t)=\frac2{\pi^2}\sum_{n\ge1}\frac{\varphi(n)^2}{n^4}\exp(-8\pi^2n^2t).
+\]
+For positive time differentiation or integration by parts gives
+\[
+ -\mathcal E'(t)=2\int_0^1 |U_s(t,s)|^2\dd s
+ =16\sum_{n\ge1}\left(\frac{\varphi(n)}n\right)^2\exp(-8\pi^2n^2t)>0.
+\]
+The derivative diverges at time zero. Its precise leading coefficient can be computed from the jumps, even though their locations are dense.
+\begin{proposition}[Initial energy loss]
+With one representative per rational point on the circle, including $0$,
+\[
+ \boxed{\displaystyle
+ \mathcal E(0)-\mathcal E(t)\sim
+ \sqrt{\frac{2t}{\pi}}\sum_{q\ge1}\varphi(q)\Delta_q^2\qquad(t\downarrow0).}
+\]
+\end{proposition}
+\begin{proof}
+Let $g(n)=(\varphi(n)/n)^2$ and $f=\mu*g$. Then $f$ is multiplicative, $f(p)=-2/p+1/p^2$ and $f(p^k)=0$ for $k\ge2$. In particular $\sum|f(d)|/d$ converges by the Euler product. Set
+\[
+ M=\sum_{d\ge1}\frac{f(d)}d=\prod_p(1-2/p^2+1/p^3)>0.
+\]
+Expand $g=\ind*f$ in the dissipation formula. For each $d$, the decreasing Gaussian gives a Riemann sum bounded above by its integral:
+\[
+ \sqrt t\sum_{k\ge1}\exp(-8\pi^2 d^2 k^2t)
+ \longrightarrow \frac1d\int_0^\infty\exp(-8\pi^2 y^2)\dd y
+ =\frac1{d\sqrt{32\pi}}.
+\]
+Dominated convergence yields $-\sqrt t\,\mathcal E'(t)\to16M/\sqrt{32\pi}$. Integrating from zero gives a loss asymptotic to $4M\sqrt{2t/\pi}$. Finally \eqref{eq:jump} gives
+\[
+ \frac14\sum_{q\ge1}\varphi(q)\Delta_q^2
+ =\prod_p\left[(1-p^{-2})^2+\frac{p-1}{p^4}\right]=M.
+\]
+Here $\varphi(q)$ counts the reduced residues of denominator $q$. This also verifies absolute convergence of the jump sum.
+\end{proof}
+\section{Finite examples and reproducibility}\label{sec:checks}
+The distribution of $T$ can be computed by integer arithmetic. Assign labels to position weights $0,1,\ldots,m-1$ in that order. For $S\subseteq[m]$ let $P_S$ be the sum of monomials over bijections of $S$ to the first $|S|$ weights. Sorting by the label assigned to the last weight gives
+\[
+ P_\varnothing=1,\qquad P_S(z)=\sum_{a\in S}z^{(|S|-1)a}P_{S\setminus\{a\}}(z).
+\]
+Then $[z^t]P_{[m]}=m!p(t)$. One may pack all coefficients into a single integer by evaluating at a power of two strictly larger than $m!$; no carries occur, even at intermediate subsets. This is an exponential-time calculation intended for small $m$, not a simulation of asymptotic samples.
+
+For each $n$ the computation forms $a(n)=n\sum_{n\mid t}[z^t]P_{[m]}/m!$ and solves the triangular recurrence
+\[
+ W(n)=a(n)\log n-\sum_{d\mid n,\ d<n}W(d)a(n/d).
+\]
+The counts are exact; the logarithms, recurrence and displayed values use floating-point arithmetic. The last column of Table~\ref{tab:examples} is the finite two-endpoint expression \eqref{eq:edges}, not a fitted parameter.
+\par
+\begin{table}[htbp]\centering
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}rcrrrr@{}}
+\toprule
+$m$ & $s_m$ & integers in $I$ & $\Scal_m$ & $\Ccal_m$ & $E_m$ \\
+\midrule
+\tableinput sample.tex
+\bottomrule
+\end{tabular*}
+\caption{Raw and background-subtracted window sums at $j=3$, $\eta=s_m/3$. Differences from $E_m$ are finite-size effects, not estimates of a convergence rate.}\label{tab:examples}
+\end{table}
+\subsection*{Computational checks}
+The accompanying script compares the histogram for $m=8$ with all $8!$ permutations and verifies total mass, reflection symmetry and the variance for each row. For $m=12$ there is a separate arithmetic check: the six odd labels occupy a uniform six-subset of positions. The parity bias is $[z^6](1-z^2)^6/\binom{12}6=-20/924$. Cyclically increasing all labels modulo $12$ changes $T$ by $2$ modulo four, so the primitive fourth harmonics vanish. Thus $a(4)=a(2)=1-20/924$ and $W(4)=(1-(20/924)^2)\log 2$.
+
+\subsection*{Computational method and use of AI}
+OpenAI Codex generated the Python implementation of the subset recurrence, the extraction and checks, and the plotting code. The numerical values are computed deterministically, not sampled from a language model. Each curve uses 501 points. In Figure~\ref{fig:heat} the Fourier tail is below $10^{-25}$ by integrating $(2/\pi u)\exp(-4\pi^2\,10^{-4}u^2)$ from $120$ to infinity. The supplementary script requires Python 3.10 or later and only its standard library. Run \texttt{python3 reproduce.py} in the source directory, followed by \texttt{latexmk -pdf arithmetic-peaks.tex} with TeX Live.
+\subsection{What changes after subtracting prime powers?}
+For the rank statistic set $m=16$ and $j=3$, so $N=1020$, $x=340$ and $j/\sqrt m=3/4$. Vary $s=j\eta$ from zero to one. The gap between the two finite curves is exactly
+\[
+ \Scal_m-\Ccal_m=\frac{1}{(N/j^2)\log x}\sum_{n\in I}\Lambda(n).
+\]
+It is nonnegative and nondecreasing as the window widens. The heat curve uses $j/\sqrt m$, not a fitted diffusion constant.
+Figure~\ref{fig:finite} and Table~\ref{tab:errors} compare the two statistics with the limiting curve.
+\par
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=13.1cm,y=9.2cm]
+\foreach \y in {-.3,-.2,-.1,0,.1,.2,.3}{\draw[rulegray,thin] (0,\y)--(1,\y);\node[lab,left] at (0,\y){$\y$};}
+\foreach \x/\labelx in {0/0,.25/{1/4},.5/{1/2},.75/{3/4},1/1}{\draw[rulegray,thin] (\x,-.3)--(\x,.3);\node[lab,below] at (\x,-.31){$\labelx$};}
+\input{finite.tex}
+\node[lab,right] at (1.015,0){$s$};
+\end{tikzpicture}\\[3pt]
+{\small\legendline{rustplot}{raw $\Scal_m$}\quad\legendline{tealplot}{centred $\Ccal_m$}\quad\legendline{blueplot}{limit $\Phi_{3/4}$}}
+\caption{Exact permutation counts with floating-point extraction. Lines join the values at $s=i/500$ for $0\le i\le500$; the finite sums are step functions. At $s=0$ the window is empty. \plotcredit}\label{fig:finite}
+\end{figure}
+\par
+\begin{table}[htbp]\centering
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{rrrr}
+\toprule
+$m$ & $j/\sqrt m$ & raw RMSE & centred RMSE\\
+\midrule
+\tableinput errors.tex
+\bottomrule
+\end{tabular}
+\caption{Root mean square error against $\Phi_{j/\sqrt m}(s)$ over the same 501 widths, with $j=3$. The grid points are not independent observations; these are deterministic discrepancies.}\label{tab:errors}
+\end{table}
+
+Centring reduces the error in each row, but the centred errors themselves increase across these three rows. The ratio $j/\sqrt m$ varies, so this is not a convergence test at fixed $\lambda$.
+
+For $0<c\le j/\sqrt m\le C$ and $s_m\le A$, the derivatives of $P_v$ in both variables are bounded on the relevant compact set by Gaussian decay. In \eqref{eq:edges} the arguments and widths differ from $s_m$ and $j/(3\sqrt m)$ by $O_{c,C,A}(m^{-1/2})$. Thus \eqref{eq:quant} gives
+\[
+ \Ccal_m=\Phi_{j/\sqrt m}(s_m)+O_{c,C,A}(m^{-1/2}).
+\]
+Restoring the prime powers adds $O_{A,C}(1/\log m)$. These are upper bounds, not rates estimated from three small ensembles.
+\section{Scope and further questions}
+\noindent The sequence $a$ need not be multiplicative: at $m=3$ we have $a(2)a(5)>0$ but $a(10)=0$. The finite Dirichlet polynomial $A(z)=\sum_n a(n)n^{-z}=\E\sum_{d\mid T}d^{1-z}$ has constant coefficient one, so $-A'/A$ has coefficients $W$ formally and in a sufficiently far right half-plane. No zero-free assertion about $A$ elsewhere is needed. Barvinok's theorem concerns a different object: the moment generating function of the standardised rank statistic.
+
+Theorem~\ref{th:univ} transfers a Gaussian limit under a uniform Fourier bound. Extending our proof of the two-endpoint estimate to other laws also requires control of moving divisibility constraints such as \eqref{eq:joint}. For polynomial permutation weights, possible lattice obstructions must be checked before applying the theorem. A further question is whether \eqref{eq:quant} admits a lower-order term retaining the lattice phase. Neither the approximation to $\Lambda$ nor the heat equation gives a new prime-distribution estimate.
+
+\section*{Acknowledgements and use of artificial intelligence}
+The question grew out of the permutation and local-factor calculations in the ShunyaBar Labs \href{https://github.com/sethuiyer/operator-gap/tree/3f83f083b8a48e68e7fb159683697488b4502120}{\emph{Operator Gap} research notes}. The single rank statistic and the window results here are distinct from the prime-dependent construction in those notes.
+
+On 12 December 2026, OpenAI Codex (model identifier \texttt{gpt-6.3-astra}, accessed through the \texttt{omp} coding assistant) was used for literature searches, mathematical derivations, drafting and revision of substantial portions of the manuscript, and the computational work described in Section~\ref{sec:checks}. Inputs included the research notes, supplied mathematical derivations and critiques, and the literature cited below. The requests included developing the critical limit, resolving the joint rational boundary and testing the resulting formulae. The system proposed proof arguments and extensions, including the sign and energy results. Its checks do not constitute independent peer review.
+\subsection*{Data availability}
+No external dataset is required. The accompanying supplementary file \texttt{reproduce.py} generates the numerical tables and figure coordinates from the definitions in this article.
+\subsection*{Funding}
+This work received no specific grant from any funding agency, commercial or not-for-profit sectors.
+\subsection*{Competing interests}
+The author declares none.
+\begingroup\small\setlength{\parskip}{0pt}
+\begin{thebibliography}{10}\setlength{\itemsep}{3pt}
+\bibitem{barv} A. Barvinok. Computing the permanent of (some) complex matrices. \sincite{1405.1303v2}{} (2014), Theorem 1.3.
+\bibitem{chen} L. H. Y. Chen and X. Fang. On the error bound in a combinatorial central limit theorem. \emph{Bernoulli} \textbf{21} (2015), 335--359. \doi{10.3150/13-BEJ569}.
+\bibitem{dav} H. Davenport. On some infinite series involving arithmetical functions. \emph{Quart. J. Math. Oxford Ser.} \textbf{8} (1937), \href{https://doi.org/10.1093/qmath/os-8.1.8}{8--13}; part II, \href{https://doi.org/10.1093/qmath/os-8.1.313}{313--320}.
+\bibitem{do} V. H. Do, H. H. Nguyen, K. H. Phan, T. Tran and V. H. Vu. The anti-concentration phenomenon with respect to random permutations. \sincite{2512.21779v2}{} (2026).
+\bibitem{dj} A. Durand and S. Jaffard. Multivariate Davenport series. \sincite{1205.2343}{} (2012), Sections 2--3.
+\bibitem{hunter} Z. Hunter, C. Pohoata and D. G. Zhu. A Halász-type theorem for permutation anticoncentration. \sincite{2601.06019v1}{} (2026).
+\bibitem{mv} H. L. Montgomery and R. C. Vaughan. \emph{Multiplicative Number Theory I: Classical Theory}. Cambridge Studies in Advanced Mathematics 97, Cambridge University Press, 2007.
+\bibitem{roos} B. Roos. New inequalities for permanents and hafnians and some generalizations. \emph{Linear Multilinear Algebra} \textbf{73} (2025), 1634--1667. \doi{10.1080/03081087.2024.2436061}. Theorem numbering follows \sincite{1906.06176v2}{}.
+\bibitem{wiel} M. A. van de Wiel and A. Di Bucchianico. Fast computation of the exact null distribution of Spearman's rho and Page's $L$ statistic for samples with and without ties. \href{https://pure.tue.nl/ws/files/1422551/518257.pdf}{Memorandum COSOR 98-17}, Eindhoven University of Technology, 1998.
+\bibitem{weber} M. Weber. A sharp estimate for divisors of Bernoulli sums. \sincite{0908.2047v1}{} (2009), Proposition 1 and the reference there to the earlier theta estimate.
+\end{thebibliography}\endgroup
+\end{document}

@@ -1,6 +1,9 @@
 # How a Shuffle Turns into Heat
 
-**[Read the paper (PDF)](arithmetic-peaks.pdf) · [Download the interactive guide](shuffle-to-heat.html) · [Reproduce the figures](reproduce.py)**
+**[Read the paper (PDF)](arithmetic-peaks.pdf) · [Download the interactive guide](index.html) · [Reproduce the figures](reproduce.py)** 
+
+Podcast: https://huggingface.co/buckets/sethuiyer/cdn-shunyabar/tree/Card%20Shuffling%20Follows%20the%20Heat%20Equation.m4a
+
 
 Shuffle a deck numbered 1 through *m*. Add up the running totals, stopping just before the last card. Which integers are unusually likely to divide the result?
 

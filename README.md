@@ -11,6 +11,26 @@ The answer changes with the size of the divisor. After correcting for overlap be
 
 This repository accompanies *Arithmetic Peaks and Heat-Flow Transitions in Dirichlet Logarithmic Derivatives of Permutation Statistics* by **[Sethu Iyer](https://orcid.org/0009-0008-5446-2856), ShunyaBar Labs**.
 
+## Certified sign reversal at 22 and 23 cards
+
+For $j=5$ and $t=10$, the centred tilted half-period excess changes from **positive at 22 cards** to **negative at 23 cards**. Both sizes satisfy $j=\operatorname{round}(\sqrt{m-1})$.
+
+| Deck size $m$ | Integers $n$ in the window | Certified interval for $F$ |
+|---|---|---|
+| 22 | 479–584 | $[0.0000834302783033,\,0.0000834302783035]$ |
+| 23 | 547–667 | $[-0.0010542090054555,\,-0.0010542090054553]$ |
+
+With $x=\mathbb{E}[T]/j$ and $Y=x/j$, the [research note](shuffle-averaging.pdf) gives the definitions behind the sum
+
+$
+F=\frac{1}{Y\log x}\sum_{x-Y/2\le n < x+Y/2}
+\left(\frac{x}{n}\right)^t\bigl(W[a](n)-\Lambda(n)\bigr).
+$
+
+Neither window has an integer endpoint. The [verification code and exact histograms](sign-audit/) use integer permutation counts and rational interval arithmetic to bound the effect of logarithm rounding. Run `python3 sign-audit/verify.py` from the repository root to check both intervals with the Python standard library.
+
+These two signs establish a finite reversal. Whether every later deck size has negative excess under this rounding rule remains open.
+
 ## Open problem — when does the sign become permanently negative?
 
 [**Gcd averaging of shuffle logarithmic derivatives**](shuffle-averaging.pdf) · One-page research note · 18 December 2026

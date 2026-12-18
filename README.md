@@ -11,6 +11,16 @@ The answer changes with the size of the divisor. After correcting for overlap be
 
 This repository accompanies *Arithmetic Peaks and Heat-Flow Transitions in Dirichlet Logarithmic Derivatives of Permutation Statistics* by **[Sethu Iyer](https://orcid.org/0009-0008-5446-2856), ShunyaBar Labs**.
 
+## Open problem — when does the sign become permanently negative?
+
+[**Gcd averaging of shuffle logarithmic derivatives**](shuffle-averaging.pdf) · One-page research note · 18 December 2026
+
+Under the paper’s critical scaling assumptions, the exponentially tilted half-period sum has a strictly negative limit for every $\nu,\beta>0$. How large must the deck be before the sum stays negative?
+
+The note reports **+0.00659** for $m=16$, $j=4$. The limiting value for $\nu=1/3$ and $\beta=2$ is approximately **−0.02412**.
+
+For a specified sequence of deck sizes and parameters satisfying the scaling assumptions, find an explicit threshold $m_0$ beyond which every sum along that sequence is negative. An error bound smaller than the magnitude of the limiting value for all $m \ge m_0$ would suffice.
+
 ## Start with the interactive guide
 
 Download [`shuffle-to-heat.html`](index.html) and open it in a browser. On GitHub, choose **Download raw file**. The guide works offline, including the equations, diagrams and all nine experiments. Only the external reading links need internet access.
